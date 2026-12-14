@@ -1,14 +1,11 @@
 
 +++
-title = "About Me"
-layout = "about"  # or "about-alternative"
+title = "woah!"
+layout = "about"
 +++
 
-Your introduction here.
-
-
-I go by @elyrisai (Sai Elyryan) on most platforms. I don't have much to say about me.
-I'm passionate about many open-source projects, and system administration.
+I'm Sai. I don't have much to say about me.
+I'm passionate about programming, open-source projects, and system administration.
 Currently Focusing on Programming ( C++ to be exact) and Math. Also, Busy for Academic Study.
 I’m Interested in Mathematics, Programming, FOSS, Linux, Security and Privacy.
 

@@ -21,12 +21,10 @@
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             hugo
-            nodejs
-            pnpm
           ];
 
           shellHook = ''
-            echo "Hugo version: $(hugo --version)"
+            zsh
           '';
         };
       }
