@@ -1,0 +1,60 @@
+<div class="border-t border-gray-800 bg-[#070709] text-gray-400">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="flex flex-col md:flex-row items-center justify-between py-6 space-y-4 md:space-y-0">
+
+      <!-- Left Side -->
+      <div style="display: flex; gap: 2px; align-items: center; margin-top: 0rem; font-size: 0.90rem;">
+
+    <div class="flex items-center gap-3">
+
+      <!-- Previous -->
+      <a href="https://nixwebr.ing/prev/sai"
+         aria-label="Previous site"
+         class="text-gray-400 text-base hover:text-gray-100 transition-colors">
+        <i class="fa-solid fa-arrow-left"></i>
+      </a>
+
+      <!-- NixOS Logo -->
+      <a href="https://nixwebr.ing"
+         aria-label="nixwebring"
+         class="inline-flex items-center justify-center hover:opacity-80 transition-opacity">
+        <img
+          src="https://brand.nixos.org/logos/nixos-logomark-default-gradient-recommended.svg"
+          width="40"
+          height="60"
+          class="w-[40px] h-[60px] object-contain"
+        />
+      </a>
+
+      <!-- Next -->
+      <a href="https://nixwebr.ing/next/sai"
+         aria-label="Next site"
+         class="text-gray-400 text-base hover:text-gray-100 transition-colors">
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+
+  </div>
+        </div>
+
+          <div class="text-sm text-gray-500 text-center">
+           yet another blank site
+          </div>
+
+
+      <!-- Right Side (Socials) -->
+      <div class="flex items-center space-x-6 text-sm sm:text-base md:text-lg">
+
+        {{ range site.Params.socials }}
+        <a href='{{ .link }}' target="_blank" rel="noopener"
+          class="group relative inline-block transition-colors duration-200 hover:text-gray-200">
+          {{ .name }}
+          <i class="{{ .icon }}"></i>
+          <span
+            class="absolute left-0 -bottom-1 h-[2px] w-0 bg-indigo-400 transition-all duration-300 group-hover:w-full"></span>
+        </a>
+        {{ end }}
+
+      </div>
+    </div>
+  </div>
+</div>
