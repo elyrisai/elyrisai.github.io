@@ -1,0 +1,7 @@
+{{- $title := .Get 0 | default "things" -}}
+<section class="lists-group">
+  <h2 class="lists-group-title">{{ $title }}</h2>
+  <div class="lists-group-body">
+    {{ .Inner | .Page.RenderString }}
+  </div>
+</section>

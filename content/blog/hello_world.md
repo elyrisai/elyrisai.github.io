@@ -1,5 +1,5 @@
 +++
-title = "World, I'm Here Whether You Like It or Not"
+title = "world, i'm here whether you like it or not"
 date = 2025-10-28
 
 [taxonomies]

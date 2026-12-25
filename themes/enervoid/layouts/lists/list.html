@@ -1,107 +1,108 @@
-```html
 {{ define "main" }}
-<main class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-16 text-gray-100">
-
-  {{ $pages := .RegularPages.ByDate.Reverse }}
-
-  <header class="mb-12">
-    <p class="text-xs uppercase tracking-[0.3em] text-indigo-400 mb-3">
-      THE INTERNET ARCHIVE
+<div class="max-w-6xl mx-auto pt-8 pb-12 text-gray-100 lists-page">
+  <header class="mb-10">
+    <p class="text-xs tracking-[0.3em] text-indigo-400 mb-3">
+      the internet archive
     </p>
 
     <h1 class="text-3xl sm:text-4xl md:text-5xl tracking-tight text-white">
       {{ .Title }}
     </h1>
 
+    {{- with .Description }}
     <p class="mt-4 max-w-xl text-sm sm:text-base text-gray-400 leading-relaxed">
-      A collection of interesting corners of the internet.
-      Tools, projects, experiments, and things worth discovering.
+      {{ . }}
     </p>
-
-    <div class="mt-6 text-xs text-gray-500 tracking-wider">
-      {{ len $pages }} DISCOVERIES
-    </div>
+    {{- else }}
+    <p class="mt-4 max-w-xl text-sm sm:text-base text-gray-400 leading-relaxed">
+      a collection of interesting corners of the internet.
+      tools, resources, and things worth discovering.
+    </p>
+    {{- end }}
   </header>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-
-    {{ range $pages }}
-
-    {{ $href := .RelPermalink }}
-    {{ with .Params.website }}
-      {{ $href = . }}
-    {{ else }}
-      {{ with .Params.github }}
-        {{ $href = . }}
-      {{ else }}
-        {{ with .Params.link }}
-          {{ $href = . }}
-        {{ end }}
-      {{ end }}
-    {{ end }}
-
-    {{ $external := or (hasPrefix $href "http://") (hasPrefix $href "https://") }}
-
-    <a href="{{ $href }}"
-      class="group relative flex flex-col min-h-[210px] border border-gray-800/80 bg-[#08080b] rounded-sm p-5 transition duration-200 hover:-translate-y-1 hover:bg-white/[0.03] hover:border-indigo-400/40 hover:ring-1 hover:ring-indigo-400/10 motion-reduce:hover:translate-y-0"
-      {{ if $external }}target="_blank" rel="noopener noreferrer"{{ end }}>
-
-      <div class="flex items-center justify-between gap-3 mb-5">
-
-        <span class="text-[10px] uppercase tracking-[0.2em] text-indigo-400">
-          {{ .Params.category | default "Discovery" }}
-        </span>
-
-        <span class="text-gray-600 group-hover:text-indigo-400 transition-colors"
-          aria-hidden="true">↗</span>
-
-      </div>
-
-      <h2 class="text-lg sm:text-xl text-white tracking-wide leading-snug">
-        <span class="relative inline-block">
-          {{ .Title }}
-          <span class="absolute left-0 -bottom-1 h-px w-0 bg-indigo-400 transition-all duration-300 group-hover:w-full"></span>
-        </span>
-      </h2>
-
-      <p class="mt-3 text-sm text-gray-400 leading-relaxed flex-grow">
-        {{ with .Params.summary }}
-          {{ . }}
-        {{ else }}
-          {{ .Summary | plainify | truncate 140 }}
-        {{ end }}
-      </p>
-
-      <div class="mt-5 pt-4 border-t border-gray-800/70 flex items-end justify-between gap-3">
-
-        <div class="flex flex-wrap gap-1.5">
-          {{ with .Params.tags }}
-            {{ range first 3 . }}
-              <span class="px-2 py-1 text-[10px] rounded-sm border border-gray-800 text-gray-400 bg-black/30">
-                #{{ . }}
-              </span>
-            {{ end }}
-          {{ end }}
-        </div>
-
-        <span class="text-[10px] text-gray-600 whitespace-nowrap">
-          {{ .Date.Format "2006.01.02" }}
-        </span>
-
-      </div>
-
-    </a>
-
-    {{ end }}
-
+  <div class="lists-content">
+    {{ .Content }}
   </div>
 
-  {{ if not $pages }}
-    <p class="text-sm text-gray-500 py-12 text-center">
-      Nothing discovered yet. Go explore.
-    </p>
-  {{ end }}
+  <style>
+    .lists-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
 
-</main>
+    .lists-group-title {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin: 0 0 0.85rem;
+      font-size: 1rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: lowercase;
+      color: #c7d2fe;
+    }
+
+    .lists-group-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(31, 41, 55, 0.9);
+    }
+
+    .lists-group-body {
+      border: 1px solid rgba(31, 41, 55, 0.7);
+      border-radius: 2px;
+      background: #070709;
+      padding: 0.35rem 1.25rem;
+    }
+
+    .lists-group-body ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .lists-group-body li {
+      position: relative;
+      margin: 0;
+      padding: 0.85rem 0 0.85rem 1.4rem;
+      font-size: 0.95rem;
+      color: #9ca3af;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.7);
+    }
+
+    .lists-group-body li:last-child {
+      border-bottom: 0;
+    }
+
+    .lists-group-body li::before {
+      content: "↗";
+      position: absolute;
+      left: 0;
+      top: 0.85rem;
+      font-size: 0.85rem;
+      color: #6366f1;
+    }
+
+    .lists-group-body a {
+      color: #f3f4f6;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.45);
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .lists-group-body a:hover {
+      color: #c7d2fe;
+      border-color: #818cf8;
+    }
+
+    .lists-group-body p {
+      margin: 0.75rem 0;
+    }
+  </style>
+</div>
 {{ end }}
-```

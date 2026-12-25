@@ -16,3 +16,82 @@
   })
   window.swup = swup
 </script>
+
+<script>
+  (function () {
+    const routes = {
+      '/': '{{ "/" | relURL }}',
+      n: '{{ "/blog/" | relURL }}',
+      l: '{{ "/lists/" | relURL }}',
+      p: '{{ "/projects/" | relURL }}'
+    };
+
+    function isTyping(target) {
+      if (!target) return false;
+      const tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+    }
+
+    function go(url) {
+      if (window.swup && typeof window.swup.navigate === 'function') {
+        window.swup.navigate(url);
+      } else {
+        window.location.href = url;
+      }
+    }
+
+    document.addEventListener('keydown', function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return;
+
+      const key = event.key;
+      const lower = key.toLowerCase();
+
+      if (key === '/') {
+        event.preventDefault();
+        go(routes['/']);
+        return;
+      }
+
+      if (lower === 'n' || lower === 'l' || lower === 'p') {
+        event.preventDefault();
+        go(routes[lower]);
+        return;
+      }
+
+      if (lower === 'j' || lower === 'k') {
+        event.preventDefault();
+        const step = Math.max(120, Math.round(window.innerHeight * 0.18));
+        window.scrollBy({
+          top: lower === 'j' ? step : -step,
+          behavior: 'smooth'
+        });
+        return;
+      }
+
+      if (/^[1-9]$/.test(key)) {
+        let item = document.querySelector('[data-key-index="' + key + '"]');
+        if (!item) {
+          const listLinks = document.querySelectorAll('.lists-group-body a');
+          item = listLinks[Number(key) - 1];
+        }
+        if (item) {
+          event.preventDefault();
+          item.click();
+        }
+      }
+    });
+
+    const homePath = '{{ "/" | relURL }}';
+
+    function syncHomeKeymap() {
+      const keymap = document.getElementById('home-keymap');
+      if (!keymap) return;
+      keymap.hidden = window.location.pathname !== homePath;
+    }
+
+    document.addEventListener('DOMContentLoaded', syncHomeKeymap);
+    if (window.swup && window.swup.hooks) {
+      window.swup.hooks.on('page:view', syncHomeKeymap);
+    }
+  })();
+</script>

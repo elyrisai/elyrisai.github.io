@@ -1,27 +1,26 @@
 baseURL = 'https://elrisai.github.io'
 locale = 'en-us'
-title = 'Sai'
+title = 'sai'
 theme = "enervoid"
 
 [menus]
   [[menus.main]]
-    name = 'Notes'
+    name = 'notes'
     pageRef = '/blog'
     weight = 10
 
 
   [[menus.main]]
-    name = 'Projects'
+    name = 'projects'
     pageRef = '/projects'
     weight = 20
 
-  # [[menus.main]]
-  #   name = 'Lists'
-  #   pageRef = '/lists'
-  #   weight = 30
+  [[menus.main]]
+    name = 'lists'
+    pageRef = '/lists'
+    weight = 30
 
 [params]
-  avatar = "https://picsum.photos/200"
 
   [[params.socials]]
       link = "https://twitter.com/elyrisai"
