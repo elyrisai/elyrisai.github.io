@@ -1,6 +1,6 @@
 +++
 title = "World, I'm Here Whether You Like It or Not"
-date = 2025-10-28 21:34:12[.NNNNNN]
+date = 2025-10-28
 
 [taxonomies]
 categories = ["normie"]
