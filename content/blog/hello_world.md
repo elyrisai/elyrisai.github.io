@@ -1,8 +1,6 @@
 +++
 title = "World, I'm Here Whether You Like It or Not"
-description = ""
-date = 2025-10-28
-draft = false
+date = 2025-10-28 21:34
 
 [taxonomies]
 categories = ["normie"]
