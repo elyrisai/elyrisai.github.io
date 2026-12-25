@@ -27,7 +27,11 @@
 {{- with $res -}}
 {{- $src = .RelPermalink -}}
 {{- else -}}
+{{- if strings.Contains $path "static/" -}}
+{{- $src = printf "/%s" (index (split $path "static/") 1) -}}
+{{- else -}}
 {{- $src = (path.Join .Page.RelPermalink $path) -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}
 {{- end -}}
