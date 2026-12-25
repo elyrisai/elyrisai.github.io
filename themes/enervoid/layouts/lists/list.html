@@ -1,22 +1,13 @@
 {{ define "main" }}
 <div class="max-w-6xl mx-auto pt-8 pb-12 text-gray-100 lists-page">
   <header class="mb-10">
-    <p class="text-xs tracking-[0.3em] text-indigo-400 mb-3">
-      the internet archive
-    </p>
-
-    <h1 class="text-3xl sm:text-4xl md:text-5xl tracking-tight text-white">
+    <h1 class="text-2xl sm:text-3xl md:text-4xl tracking-wide text-white">
       {{ .Title }}
     </h1>
 
     {{- with .Description }}
-    <p class="mt-4 max-w-xl text-sm sm:text-base text-gray-400 leading-relaxed">
+    <p class="mt-2 max-w-xl text-sm sm:text-base text-gray-400 leading-relaxed">
       {{ . }}
-    </p>
-    {{- else }}
-    <p class="mt-4 max-w-xl text-sm sm:text-base text-gray-400 leading-relaxed">
-      a collection of interesting corners of the internet.
-      tools, resources, and things worth discovering.
     </p>
     {{- end }}
   </header>
@@ -29,35 +20,18 @@
     .lists-content {
       display: flex;
       flex-direction: column;
-      gap: 2.5rem;
+      gap: 2rem;
       font-size: 1rem;
       line-height: 1.6;
     }
 
     .lists-group-title {
-      display: flex;
-      align-items: center;
-      gap: 0.9rem;
-      margin: 0 0 0.85rem;
-      font-size: 1rem;
+      margin: 0 0 0.45rem;
+      font-size: 0.78rem;
       font-weight: 400;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       text-transform: lowercase;
-      color: #c7d2fe;
-    }
-
-    .lists-group-title::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: rgba(31, 41, 55, 0.9);
-    }
-
-    .lists-group-body {
-      border: 1px solid rgba(31, 41, 55, 0.7);
-      border-radius: 2px;
-      background: #070709;
-      padding: 0.35rem 1.25rem;
+      color: #6b7280;
     }
 
     .lists-group-body ul {
@@ -67,41 +41,27 @@
     }
 
     .lists-group-body li {
-      position: relative;
       margin: 0;
-      padding: 0.85rem 0 0.85rem 1.4rem;
+      padding: 0.3rem 0;
       font-size: 0.95rem;
       color: #9ca3af;
-      border-bottom: 1px solid rgba(31, 41, 55, 0.7);
-    }
-
-    .lists-group-body li:last-child {
-      border-bottom: 0;
-    }
-
-    .lists-group-body li::before {
-      content: "↗";
-      position: absolute;
-      left: 0;
-      top: 0.85rem;
-      font-size: 0.85rem;
-      color: #6366f1;
     }
 
     .lists-group-body a {
-      color: #f3f4f6;
-      text-decoration: none;
-      border-bottom: 1px solid rgba(99, 102, 241, 0.45);
-      transition: color 150ms ease, border-color 150ms ease;
+      color: #e5e7eb;
+      text-decoration: underline;
+      text-decoration-color: rgba(99, 102, 241, 0.35);
+      text-underline-offset: 3px;
+      transition: color 150ms ease, text-decoration-color 150ms ease;
     }
 
     .lists-group-body a:hover {
       color: #c7d2fe;
-      border-color: #818cf8;
+      text-decoration-color: #818cf8;
     }
 
     .lists-group-body p {
-      margin: 0.75rem 0;
+      margin: 0.5rem 0;
     }
   </style>
 </div>

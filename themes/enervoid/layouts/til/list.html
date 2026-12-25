@@ -1,0 +1,123 @@
+{{ define "main" }}
+{{- $pages := .RegularPages.ByDate.Reverse -}}
+{{- $tags := slice -}}
+{{- range $pages -}}
+  {{- range .Params.tags -}}
+    {{- $tags = $tags | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $tags = $tags | uniq | sort -}}
+<div class="max-w-6xl mx-auto pt-8 pb-12 text-gray-100 til-page">
+  <header class="mb-8">
+    <h1 class="text-2xl sm:text-3xl md:text-4xl tracking-wide text-white">
+      {{ .Title | default "til" }}
+    </h1>
+    <p class="mt-2 text-sm sm:text-base text-gray-400">
+      {{ with .Description }}{{ . }}{{ else }}{{ len $pages }} {{ cond (eq (len $pages) 1) "note" "notes" }}{{ end }}
+    </p>
+  </header>
+
+  {{- if $tags }}
+  <div class="til-filters" role="group" aria-label="filter by tag">
+    <button type="button" class="til-filter is-active" data-til-filter="all">all</button>
+    {{- range $tags }}
+    <button type="button" class="til-filter" data-til-filter="{{ . | urlize }}">#{{ . }}</button>
+    {{- end }}
+  </div>
+  {{- end }}
+
+  <div class="til-entries border border-gray-800/70 rounded-sm bg-[#070709] divide-y divide-gray-800/80 overflow-hidden">
+    {{- range $i, $page := $pages }}
+    {{- $tagList := slice -}}
+    {{- range $page.Params.tags -}}
+      {{- $tagList = $tagList | append (. | urlize) -}}
+    {{- end -}}
+    <a href="{{ $page.RelPermalink }}" data-key-index="{{ add $i 1 }}" data-tags="{{ delimit $tagList " " }}" class="group block px-4 sm:px-6 py-4 transition-colors duration-200 hover:bg-white/5">
+      <div class="grid grid-cols-12 gap-4 items-start">
+        <div class="col-span-12 md:col-span-8">
+          <div class="text-xs sm:text-sm text-gray-500 font-mono">
+            <span>{{ $page.Date.Format "Jan 02, 2006" }}</span>
+            <span class="mx-2 text-gray-700">•</span>
+            <span>{{ $page.Date.Format "15:04" }}</span>
+          </div>
+
+          <div class="mt-1 text-lg sm:text-xl text-gray-100">
+            <span class="relative inline-block">
+              {{ $page.Title }}
+              <span class="absolute left-0 -bottom-1 h-px w-0 bg-indigo-400 transition-all duration-300 group-hover:w-full"></span>
+            </span>
+          </div>
+
+          {{- with $page.Summary }}
+          <p class="mt-2 text-sm text-gray-400 leading-relaxed">
+            {{ . | plainify | truncate 140 }}
+          </p>
+          {{- end }}
+        </div>
+
+        <div class="col-span-12 md:col-span-4 flex md:justify-end flex-wrap gap-2">
+          {{- with $page.Params.tags -}}
+          {{- range . -}}
+          <span class="px-2 py-0.5 text-xs sm:text-sm rounded-sm border border-gray-700/70 text-gray-300 bg-black/30">
+            #{{ . }}
+          </span>
+          {{- end -}}
+          {{- end -}}
+        </div>
+      </div>
+    </a>
+    {{- else }}
+    <div class="px-4 sm:px-6 py-10 text-gray-400">no entries yet.</div>
+    {{- end }}
+  </div>
+
+  <div class="til-empty" hidden>no notes with that tag.</div>
+
+  <style>
+    .til-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .til-filter {
+      font-family: inherit;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      background: transparent;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      border-radius: 2px;
+      padding: 0.25rem 0.55rem;
+      cursor: pointer;
+      transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+
+    .til-filter:hover {
+      color: #e5e7eb;
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    .til-filter.is-active {
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.6);
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    .til-entries [hidden] {
+      display: none;
+    }
+
+    .til-empty {
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: #6b7280;
+      border: 1px solid rgba(31, 41, 55, 0.7);
+      border-radius: 2px;
+      background: #070709;
+      font-size: 0.9rem;
+    }
+  </style>
+</div>
+{{ end }}

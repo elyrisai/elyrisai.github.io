@@ -22,6 +22,8 @@
     const routes = {
       '/': '{{ "/" | relURL }}',
       n: '{{ "/blog/" | relURL }}',
+      t: '{{ "/til/" | relURL }}',
+      m: '{{ "/math/" | relURL }}',
       l: '{{ "/lists/" | relURL }}',
       p: '{{ "/projects/" | relURL }}'
     };
@@ -52,7 +54,7 @@
         return;
       }
 
-      if (lower === 'n' || lower === 'l' || lower === 'p') {
+      if (lower === 'n' || lower === 't' || lower === 'm' || lower === 'l' || lower === 'p') {
         event.preventDefault();
         go(routes[lower]);
         return;
@@ -89,9 +91,52 @@
       keymap.hidden = window.location.pathname !== homePath;
     }
 
+    function applyTilFilter(button) {
+      const page = button.closest('.til-page') || document;
+      const filter = button.getAttribute('data-til-filter');
+
+      page.querySelectorAll('[data-til-filter]').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn === button);
+      });
+
+      let visible = 0;
+      page.querySelectorAll('.til-entries [data-tags]').forEach(function (item) {
+        const tags = (item.getAttribute('data-tags') || '').split(/\s+/).filter(Boolean);
+        const show = filter === 'all' || tags.includes(filter);
+        item.hidden = !show;
+        if (show) visible++;
+      });
+
+      const empty = page.querySelector('.til-empty');
+      if (empty) empty.hidden = visible > 0;
+    }
+
+    document.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-til-filter]');
+      if (button) applyTilFilter(button);
+    });
+
+    function resetTilFilters() {
+      document.querySelectorAll('.til-page').forEach(function (page) {
+        const allButton = page.querySelector('[data-til-filter="all"]');
+        if (allButton) {
+          applyTilFilter(allButton);
+        } else {
+          page.querySelectorAll('.til-entries [hidden]').forEach(function (item) {
+            item.hidden = false;
+          });
+          const empty = page.querySelector('.til-empty');
+          if (empty) empty.hidden = true;
+        }
+      });
+    }
+
     document.addEventListener('DOMContentLoaded', syncHomeKeymap);
     if (window.swup && window.swup.hooks) {
-      window.swup.hooks.on('page:view', syncHomeKeymap);
+      window.swup.hooks.on('page:view', function () {
+        syncHomeKeymap();
+        resetTilFilters();
+      });
     }
   })();
 </script>

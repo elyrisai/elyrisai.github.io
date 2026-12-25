@@ -1,0 +1,38 @@
+{{- /* Privacy-friendly analytics via GoatCounter (no cookies, no tracking IDs). */ -}}
+{{- with site.Params.analytics -}}
+  {{- with .goatcounter -}}
+  {{- $code := . | strings.TrimSpace -}}
+  {{- if $code }}
+  <script>
+    (function () {
+      window.goatcounter = window.goatcounter || {};
+      window.goatcounter.no_onload = true;
+
+      let lastPath = null;
+
+      function trackPageview() {
+        if (typeof window.goatcounter.count !== 'function') return;
+        const path = location.pathname + location.search;
+        if (path === lastPath) return;
+        lastPath = path;
+        window.goatcounter.count({ path: path });
+      }
+
+      window.__trackGoatcounter = trackPageview;
+
+      document.addEventListener('DOMContentLoaded', trackPageview);
+      window.addEventListener('load', trackPageview);
+
+      if (window.swup && window.swup.hooks) {
+        window.swup.hooks.on('page:view', trackPageview);
+      }
+    })();
+  </script>
+  <script async
+    data-goatcounter="https://{{ $code }}.goatcounter.com/count"
+    data-goatcounter-settings='{"no_onload": true}'
+    src="https://gc.zgo.at/count.js"
+    onload="window.__trackGoatcounter && window.__trackGoatcounter()"></script>
+  {{- end -}}
+  {{- end -}}
+{{- end -}}

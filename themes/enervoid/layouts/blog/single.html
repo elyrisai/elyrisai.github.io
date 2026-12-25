@@ -1,35 +1,31 @@
 {{ define "main" }}
+{{- $hasToc := gt (len .Fragments.Headings) 0 -}}
 <div class="grid grid-cols-12 gap-8">
+  {{- if $hasToc }}
   <!-- TOC -->
   <aside class="hidden lg:block col-span-3">
     <div class="sticky top-24">
       <div class="mb-3 text-xs tracking-widest text-gray-500">table of contents</div>
-
-      {{- if .TableOfContents -}}
       <nav class="toc border border-gray-800/70 bg-[#070709] rounded-sm p-4 text-base text-gray-300">
         {{ .TableOfContents }}
       </nav>
-      {{- else -}}
-      <div class="border border-gray-800/70 bg-[#070709] rounded-sm p-4 text-base text-gray-500">
-        No headings.
-      </div>
-      {{- end -}}
     </div>
   </aside>
+  {{- end }}
 
   <!-- Main -->
-  <article class="col-span-12 lg:col-span-9">
+  <article class="col-span-12 {{ if $hasToc }}lg:col-span-9{{ end }}">
     {{ partial "article/meta.html" . }}
 
     <!-- Mobile TOC -->
-    {{- with .TableOfContents }}
+    {{- if $hasToc }}
     <div class="lg:hidden mb-6">
       <details class="border border-gray-800/70 bg-[#070709] rounded-sm">
         <summary class="cursor-pointer select-none px-4 py-3 text-gray-200 hover:text-white transition-colors">
           table of contents
         </summary>
         <div class="px-4 pb-4 toc text-base text-gray-300">
-          {{ . }}
+          {{ .TableOfContents }}
         </div>
       </details>
     </div>

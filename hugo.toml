@@ -11,6 +11,16 @@ theme = "enervoid"
 
 
   [[menus.main]]
+    name = 'til'
+    pageRef = '/til'
+    weight = 15
+
+  [[menus.main]]
+    name = 'math'
+    pageRef = '/math'
+    weight = 18
+
+  [[menus.main]]
     name = 'projects'
     pageRef = '/projects'
     weight = 20
@@ -21,6 +31,10 @@ theme = "enervoid"
     weight = 30
 
 [params]
+
+  [params.analytics]
+    # Create a free site at https://www.goatcounter.com and put the site code here.
+    goatcounter = "elyrisai"
 
   [[params.socials]]
       link = "https://twitter.com/elyrisai"
