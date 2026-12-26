@@ -7,15 +7,56 @@
   {{- end -}}
 {{- end -}}
 {{- $tags = $tags | uniq | sort -}}
+{{- $activity := slice -}}
+{{- range $pages -}}
+  {{- $activity = $activity | append (dict "date" (.Date.Format "2006-01-02") "title" .Title "url" .RelPermalink) -}}
+{{- end -}}
 <div class="max-w-6xl mx-auto pt-8 pb-12 text-gray-100 til-page">
-  <header class="mb-8">
-    <h1 class="text-2xl sm:text-3xl md:text-4xl tracking-wide text-white">
-      {{ .Title | default "til" }}
-    </h1>
-    <p class="mt-2 text-sm sm:text-base text-gray-400">
-      {{ with .Description }}{{ . }}{{ else }}{{ len $pages }} {{ cond (eq (len $pages) 1) "note" "notes" }}{{ end }}
-    </p>
+  <header class="mb-8 flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl tracking-wide text-white">
+        {{ .Title | default "til" }}
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-gray-400">
+        {{ with .Description }}{{ . }}{{ else }}{{ len $pages }} {{ cond (eq (len $pages) 1) "note" "notes" }}{{ end }}
+      </p>
+    </div>
+    <button type="button" class="til-filter" data-til-activity-toggle aria-expanded="false" aria-controls="til-activity">
+      <span data-til-activity-toggle-label>show activity</span>
+    </button>
   </header>
+
+  <section id="til-activity" class="til-activity" data-til-activity data-til-activity-source="til-activity-data" hidden>
+    <div class="til-activity__top">
+      <div class="til-activity__stats">
+        <div class="til-stat">
+          <span class="til-stat__value" data-til-stat="current-streak">0</span>
+          <span class="til-stat__label">current streak</span>
+        </div>
+        <div class="til-stat">
+          <span class="til-stat__value" data-til-stat="longest-streak">0</span>
+          <span class="til-stat__label">longest streak</span>
+        </div>
+        <div class="til-stat">
+          <span class="til-stat__value" data-til-stat="total">0</span>
+          <span class="til-stat__label">total til</span>
+        </div>
+      </div>
+      <div class="til-activity__legend" aria-hidden="true">
+        <span>less</span>
+        <span class="til-cell lvl-0"></span>
+        <span class="til-cell lvl-1"></span>
+        <span class="til-cell lvl-2"></span>
+        <span class="til-cell lvl-3"></span>
+        <span class="til-cell lvl-4"></span>
+        <span>more</span>
+      </div>
+    </div>
+    <div class="til-activity__scroll">
+      <div class="til-heatmap" data-til-heatmap role="img" aria-label="TIL activity over the last year"></div>
+    </div>
+  </section>
+  <script type="application/json" id="til-activity-data">{{ $activity | jsonify | safeJS }}</script>
 
   {{- if $tags }}
   <div class="til-filters" role="group" aria-label="filter by tag">
@@ -117,6 +158,146 @@
       border-radius: 2px;
       background: #070709;
       font-size: 0.9rem;
+    }
+
+    .til-activity {
+      --til-cell: 12px;
+      --til-gap: 3px;
+      margin-bottom: 1.25rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      border-radius: 2px;
+      background: #070709;
+    }
+
+    .til-activity[hidden] {
+      display: none;
+    }
+
+    .til-activity__top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .til-activity__stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .til-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .til-stat__value {
+      font-size: 1.15rem;
+      line-height: 1.1;
+      color: #e0e7ff;
+    }
+
+    .til-stat__label {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6b7280;
+    }
+
+    .til-activity__legend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      color: #6b7280;
+    }
+
+    .til-activity__legend .til-cell {
+      width: 10px;
+      height: 10px;
+    }
+
+    .til-activity__scroll {
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .til-heatmap {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: max-content;
+    }
+
+    .til-heatmap__months,
+    .til-heatmap__grid {
+      display: grid;
+      grid-template-columns: repeat(53, var(--til-cell));
+      gap: var(--til-gap);
+    }
+
+    .til-heatmap__months {
+      height: 12px;
+      font-size: 0.6rem;
+      line-height: 1;
+      color: #6b7280;
+    }
+
+    .til-heatmap__month {
+      white-space: nowrap;
+      overflow: visible;
+    }
+
+    .til-heatmap__week {
+      display: flex;
+      flex-direction: column;
+      gap: var(--til-gap);
+    }
+
+    .til-cell {
+      display: inline-block;
+      width: var(--til-cell);
+      height: var(--til-cell);
+      border: 1px solid rgba(31, 41, 55, 0.6);
+      border-radius: 2px;
+      background: #111318;
+    }
+
+    .til-cell.lvl-1 {
+      background: rgba(99, 102, 241, 0.35);
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    .til-cell.lvl-2 {
+      background: rgba(99, 102, 241, 0.6);
+      border-color: rgba(99, 102, 241, 0.7);
+    }
+
+    .til-cell.lvl-3 {
+      background: rgba(129, 140, 248, 0.82);
+      border-color: rgba(129, 140, 248, 0.9);
+    }
+
+    .til-cell.lvl-4 {
+      background: #a5b4fc;
+      border-color: #c7d2fe;
+    }
+
+    .til-cell.is-future {
+      background: transparent;
+      border-color: rgba(31, 41, 55, 0.35);
+    }
+
+    @media (max-width: 640px) {
+      .til-activity {
+        --til-cell: 11px;
+        --til-gap: 2px;
+        padding: 0.85rem;
+      }
     }
   </style>
 </div>

@@ -131,11 +131,282 @@
       });
     }
 
-    document.addEventListener('DOMContentLoaded', syncHomeKeymap);
+    function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function (resolve, reject) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-9999px';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try {
+          if (document.execCommand('copy')) resolve();
+          else reject(new Error('copy failed'));
+        } catch (err) {
+          reject(err);
+        } finally {
+          area.remove();
+        }
+      });
+    }
+
+    function copyButtonFeedback(button, state) {
+      const label = button.querySelector('[data-copy-label]');
+      if (!button.hasAttribute('data-copy-text')) {
+        button.setAttribute('data-copy-text', (label ? label.textContent : button.textContent) || 'copy');
+      }
+      const original = button.getAttribute('data-copy-text');
+      if (button._copyTimer) clearTimeout(button._copyTimer);
+      button.classList.toggle('is-copied', state === 'copied');
+      button.classList.toggle('is-failed', state === 'failed');
+      if (label) label.textContent = state;
+      else button.textContent = state;
+      if (state === 'copied' || state === 'failed') {
+        button._copyTimer = setTimeout(function () {
+          button.classList.remove('is-copied', 'is-failed');
+          if (label) label.textContent = original;
+          else button.textContent = original;
+        }, 1400);
+      }
+    }
+
+    function handleCopyButton(button, getText) {
+      if (!button || button._copyPending) return;
+      const text = getText();
+      if (typeof text !== 'string') return;
+      button._copyPending = true;
+      copyToClipboard(text).then(function () {
+        copyButtonFeedback(button, 'copied');
+      }).catch(function () {
+        copyButtonFeedback(button, 'failed');
+      }).finally(function () {
+        button._copyPending = false;
+      });
+    }
+
+    window.enhanceMathBlocks = function (root) {
+      const scope = root || document.getElementById('swup') || document.body;
+      if (!scope) return;
+      scope.querySelectorAll('.katex-display').forEach(function (display) {
+        if (display.dataset.mathWrapped === 'true') return;
+        const annotation = display.querySelector('annotation[encoding="application/x-tex"]');
+        if (!annotation) return;
+        const parent = display.parentNode;
+        if (!parent) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'math-block';
+        parent.insertBefore(wrapper, display);
+        wrapper.appendChild(display);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'copy-btn math-copy-btn';
+        button.setAttribute('data-copy-tex', '');
+        button.setAttribute('aria-label', 'Copy LaTeX');
+        button.setAttribute('title', 'Copy LaTeX');
+        const label = document.createElement('span');
+        label.className = 'copy-btn__label';
+        label.setAttribute('data-copy-label', '');
+        label.textContent = 'copy';
+        button.appendChild(label);
+        wrapper.appendChild(button);
+        display.dataset.mathWrapped = 'true';
+      });
+    };
+
+    document.addEventListener('click', function (event) {
+      const copyCode = event.target.closest('[data-copy-code]');
+      if (copyCode) {
+        const block = copyCode.closest('.code-block');
+        const code = block && block.querySelector('.codewrap code');
+        handleCopyButton(copyCode, function () {
+          return code ? code.textContent : null;
+        });
+        return;
+      }
+
+      const copyTex = event.target.closest('[data-copy-tex]');
+      if (copyTex) {
+        const block = copyTex.closest('.math-block');
+        const annotation = block && block.querySelector('annotation[encoding="application/x-tex"]');
+        handleCopyButton(copyTex, function () {
+          return annotation ? annotation.textContent : null;
+        });
+        return;
+      }
+
+      const activityToggle = event.target.closest('[data-til-activity-toggle]');
+      if (activityToggle) {
+        const panel = document.getElementById(activityToggle.getAttribute('aria-controls')) || document.querySelector('[data-til-activity]');
+        if (panel) {
+          const open = panel.hidden;
+          panel.hidden = !open;
+          activityToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          activityToggle.classList.toggle('is-active', open);
+          const label = activityToggle.querySelector('[data-til-activity-toggle-label]');
+          if (label) label.textContent = open ? 'hide activity' : 'show activity';
+          if (open) initTilActivity();
+        }
+        return;
+      }
+    });
+
+    function dayNumberFromKey(key) {
+      const parts = String(key).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(function (n) { return !isFinite(n); })) return NaN;
+      return Math.floor(Date.UTC(parts[0], parts[1] - 1, parts[2]) / 86400000);
+    }
+
+    function todayDayNumber() {
+      const now = new Date();
+      return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    }
+
+    function initTilActivity() {
+      const panel = document.querySelector('[data-til-activity]');
+      if (!panel || panel.dataset.built === 'true') return;
+      const source = document.getElementById(panel.getAttribute('data-til-activity-source') || 'til-activity-data');
+      if (!source) return;
+
+      let entries = [];
+      try {
+        entries = JSON.parse(source.textContent || '[]');
+      } catch (err) {
+        entries = [];
+      }
+      if (!Array.isArray(entries)) entries = [];
+
+      const counts = {};
+      const titlesByDay = {};
+      entries.forEach(function (entry) {
+        if (!entry || !entry.date) return;
+        const day = dayNumberFromKey(entry.date);
+        if (!isFinite(day)) return;
+        counts[day] = (counts[day] || 0) + 1;
+        if (!titlesByDay[day]) titlesByDay[day] = [];
+        if (entry.title) titlesByDay[day].push(entry.title);
+      });
+
+      const activeDays = Object.keys(counts).map(Number).sort(function (a, b) { return a - b; });
+      const today = todayDayNumber();
+
+      let currentStreak = 0;
+      let cursor = counts[today] ? today : (counts[today - 1] ? today - 1 : null);
+      if (cursor !== null) {
+        while (counts[cursor]) {
+          currentStreak++;
+          cursor--;
+        }
+      }
+
+      let longestStreak = 0;
+      let run = 0;
+      let previous = null;
+      activeDays.forEach(function (day) {
+        if (previous !== null && day === previous + 1) run++;
+        else run = 1;
+        if (run > longestStreak) longestStreak = run;
+        previous = day;
+      });
+
+      const stats = {
+        'current-streak': currentStreak,
+        'longest-streak': longestStreak,
+        'total': entries.length
+      };
+      panel.querySelectorAll('[data-til-stat]').forEach(function (el) {
+        const key = el.getAttribute('data-til-stat');
+        if (Object.prototype.hasOwnProperty.call(stats, key)) el.textContent = String(stats[key]);
+      });
+
+      const heatmap = panel.querySelector('[data-til-heatmap]');
+      if (!heatmap) {
+        panel.dataset.built = 'true';
+        return;
+      }
+
+      const weeks = 53;
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const todayDate = new Date(today * 86400000);
+      const startDay = today - todayDate.getUTCDay() - (weeks - 1) * 7;
+
+      const monthsRow = document.createElement('div');
+      monthsRow.className = 'til-heatmap__months';
+      const grid = document.createElement('div');
+      grid.className = 'til-heatmap__grid';
+
+      let lastMonth = -1;
+      for (let week = 0; week < weeks; week++) {
+        const weekStart = startDay + week * 7;
+        const monthLabel = document.createElement('span');
+        monthLabel.className = 'til-heatmap__month';
+
+        let labelDay = week === 0 ? weekStart : null;
+        for (let d = 0; d < 7; d++) {
+          const candidate = weekStart + d;
+          const candidateDate = new Date(candidate * 86400000);
+          if (candidateDate.getUTCDate() === 1) {
+            labelDay = candidate;
+            break;
+          }
+        }
+        if (labelDay !== null) {
+          const labelDate = new Date(labelDay * 86400000);
+          const month = labelDate.getUTCMonth();
+          if (month !== lastMonth) {
+            monthLabel.textContent = monthNames[month];
+            lastMonth = month;
+          }
+        }
+        monthsRow.appendChild(monthLabel);
+
+        const column = document.createElement('div');
+        column.className = 'til-heatmap__week';
+        for (let d = 0; d < 7; d++) {
+          const day = weekStart + d;
+          const cell = document.createElement('span');
+          cell.className = 'til-cell';
+          if (day > today) {
+            cell.classList.add('is-future');
+            cell.setAttribute('aria-hidden', 'true');
+          } else {
+            const count = counts[day] || 0;
+            const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count === 3 ? 3 : 4;
+            cell.classList.add('lvl-' + level);
+            const date = new Date(day * 86400000);
+            const dateLabel = monthNames[date.getUTCMonth()] + ' ' + date.getUTCDate() + ', ' + date.getUTCFullYear();
+            let detail = dateLabel + ' — no TIL';
+            if (count > 0) {
+              const titles = (titlesByDay[day] || []).slice(0, 3).join(', ');
+              detail = dateLabel + ' — ' + count + ' TIL' + (count === 1 ? '' : 's') + (titles ? ': ' + titles : '');
+            }
+            cell.title = detail;
+            cell.setAttribute('aria-label', detail);
+          }
+          column.appendChild(cell);
+        }
+        grid.appendChild(column);
+      }
+
+      heatmap.innerHTML = '';
+      heatmap.appendChild(monthsRow);
+      heatmap.appendChild(grid);
+      panel.dataset.built = 'true';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      syncHomeKeymap();
+      initTilActivity();
+    });
     if (window.swup && window.swup.hooks) {
       window.swup.hooks.on('page:view', function () {
         syncHomeKeymap();
         resetTilFilters();
+        initTilActivity();
       });
     }
   })();

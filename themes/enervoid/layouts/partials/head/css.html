@@ -24,7 +24,6 @@
     font-variant-ligatures: contextual;
   }
 
-
   .md-content .katex-display {
     max-width: 100%;
     overflow-x: auto;
@@ -37,6 +36,81 @@
   .md-content .katex-display>.katex {
     display: inline-block;
     max-width: 100%;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    font-family: inherit;
+    font-size: 0.65rem;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    background: transparent;
+    border: 1px solid rgba(75, 85, 99, 0.6);
+    border-radius: 2px;
+    padding: 0.3rem 0.45rem;
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+  }
+
+  .copy-btn:hover {
+    color: #e5e7eb;
+    border-color: rgba(129, 140, 248, 0.6);
+    background: rgba(99, 102, 241, 0.08);
+  }
+
+  .copy-btn:focus-visible {
+    outline: 2px solid rgba(129, 140, 248, 0.8);
+    outline-offset: 2px;
+  }
+
+  .copy-btn.is-copied {
+    color: #a7f3d0;
+    border-color: rgba(52, 211, 153, 0.6);
+    background: rgba(16, 185, 129, 0.08);
+  }
+
+  .copy-btn.is-failed {
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.6);
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  .math-block {
+    position: relative;
+    display: flow-root;
+  }
+
+  .md-content .math-block > .katex-display {
+    padding-right: 3.5rem;
+  }
+
+  .math-copy-btn {
+    position: absolute;
+    top: 1.15rem;
+    right: 0.15rem;
+    z-index: 1;
+    opacity: 0.65;
+  }
+
+  .math-block:hover .math-copy-btn,
+  .math-copy-btn:focus-visible,
+  .math-copy-btn.is-copied {
+    opacity: 1;
+  }
+
+  @media (max-width: 640px) {
+    .md-content .math-block > .katex-display {
+      padding-right: 3.25rem;
+    }
+
+    .math-copy-btn {
+      top: 1.05rem;
+    }
   }
 
   .swup-transition-fade {

@@ -31,6 +31,9 @@
 
     try {
       renderMathInElement(contentArea, KATEX_CONFIG);
+      if (typeof window.enhanceMathBlocks === 'function') {
+        window.enhanceMathBlocks(contentArea);
+      }
       console.log("✅ KaTeX rendered successfully");
     } catch (error) {
       console.error("❌ KaTeX rendering error:", error);
