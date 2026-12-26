@@ -1,5 +1,7 @@
 {{ define "main" }}
-{{- $hasToc := gt (len .Fragments.Headings) 0 -}}
+{{- $showToc := true -}}
+{{- if isset .Params "toc" -}}{{- $showToc = .Params.toc -}}{{- end -}}
+{{- $hasToc := and $showToc (gt (len .Fragments.Headings) 0) -}}
 <div class="grid grid-cols-12 gap-8">
   {{- if $hasToc }}
   <!-- TOC -->

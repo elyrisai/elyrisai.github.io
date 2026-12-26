@@ -3,6 +3,11 @@ locale = 'en-us'
 title = 'sai'
 theme = "enervoid"
 
+# Drafts stay out of production builds; preview locally with: hugo server -D
+buildDrafts = false
+buildFuture = false
+buildExpired = false
+
 [menus]
   [[menus.main]]
     name = 'notes'
